@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marrow Library — Catalog &amp; Circulation</title>
+  <meta name="description" content="Browse, search, and manage the Marrow Library collection." />
+
+  <!-- Typefaces: Fraunces for display/character, Inter for interface text, IBM Plex Mono for catalog data -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ============ SITE HEADER ============ -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <div class="brand-text">
+          <h1>Marrow Library</h1>
+          <p class="brand-tag">Catalog &amp; Circulation &middot; Est. 1895</p>
+        </div>
+      </div>
+
+      <nav class="view-toggle" role="tablist" aria-label="Choose a view">
+        <button class="toggle-btn is-active" data-view="user" role="tab" aria-selected="true" id="tabUser">
+          Reading Room
+        </button>
+        <button class="toggle-btn" data-view="admin" role="tab" aria-selected="false" id="tabAdmin">
+          Staff Access
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ USER VIEW ============ -->
+  <main id="userView" class="view">
+    <section class="catalog-search" aria-label="Search the catalog">
+      <div class="drawer-label">
+        <span>Search the Catalog</span>
+      </div>
+      <div class="search-controls">
+        <div class="search-field">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by title, author, or keyword…"
+            autocomplete="off"
+          />
+        </div>
+        <select id="genreFilter" aria-label="Filter by genre">
+          <option value="all">All genres</option>
+        </select>
+      </div>
+      <p class="result-count" id="resultCount" aria-live="polite"></p>
+    </section>
+
+    <section class="catalog-grid" id="catalogGrid" aria-label="Book results">
+      <!-- Book cards injected by script.js -->
+    </section>
+
+    <p class="empty-state" id="emptyState" hidden>
+      Nothing on the shelf matches that search.<br />
+      Try another title, author, or genre.
+    </p>
+  </main>
+
+  <!-- ============ ADMIN VIEW ============ -->
+  <main id="adminView" class="view" hidden>
+
+    <!-- Passcode gate -->
+    <section class="admin-gate" id="adminGate">
+      <div class="gate-card">
+        <span class="gate-stamp" aria-hidden="true">STAFF ONLY</span>
+        <h2>Staff Access</h2>
+        <p>Enter the circulation desk passcode to manage the collection.</p>
+        <form id="gateForm" class="gate-form">
+          <label for="passcodeInput" class="sr-only">Passcode</label>
+          <input
+            type="password"
+            id="passcodeInput"
+            placeholder="Passcode (hint: founding year)"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">Unlock Desk</button>
+        </form>
+        <p class="gate-error" id="gateError" hidden>That's not it — try the year on the cornerstone.</p>
+      </div>
+    </section>
+
+    <!-- Acquisitions desk -->
+    <section class="acquisitions" id="acquisitionsPanel" hidden>
+
+      <div class="acquisitions-header">
+        <div>
+          <p class="drawer-label-inline">Acquisitions Desk</p>
+          <h2>Add a title to the collection</h2>
+        </div>
+        <button class="btn btn-ghost" id="lockDeskBtn">Lock Desk</button>
+      </div>
+
+      <div class="acquisitions-layout">
+        <form id="addBookForm" class="book-form" novalidate>
+          <div class="form-row">
+            <label for="fieldTitle">Title</label>
+            <input type="text" id="fieldTitle" name="title" required placeholder="The Hollow Meridian" />
+          </div>
+
+          <div class="form-row two-col">
+            <div>
+              <label for="fieldAuthor">Author</label>
+              <input type="text" id="fieldAuthor" name="author" required placeholder="J. R. Ashworth" />
+            </div>
+            <div>
+              <label for="fieldGenre">Genre</label>
+              <select id="fieldGenre" name="genre" required></select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="fieldDescription">Description</label>
+            <textarea id="fieldDescription" name="description" rows="3" required placeholder="A brief, enticing summary of the book…"></textarea>
+          </div>
+
+          <div class="form-row">
+            <label for="fieldCover">Cover image URL</label>
+            <input type="url" id="fieldCover" name="cover" placeholder="https://…  (leave blank to auto-assign)" />
+          </div>
+
+          <div class="form-row cover-preview-row">
+            <div class="cover-preview" id="coverPreview">
+              <span>Cover preview</span>
+            </div>
+            <p class="form-hint">Paste an image URL to preview it here, or leave blank and we'll assign one from the archive.</p>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Add to Catalog</button>
+        </form>
+
+        <div class="manage-list">
+          <div class="manage-list-header">
+            <p class="drawer-label-inline">Collection Management</p>
+            <h2>Current holdings <span id="manageCount"></span></h2>
+          </div>
+          <ul class="manage-items" id="manageList">
+            <!-- Management rows injected by script.js -->
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ TOAST NOTIFICATION ============ -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <p>Marrow Library — a demonstration catalog. Cover imagery via Lorem Picsum (royalty-free, sourced from Unsplash contributors).</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
